@@ -1,0 +1,66 @@
+{
+ "roster_label": "Demo benefit accounts - Mon 28 Dec 2026",
+ "as_of_date": "2026-12-28",
+ "accounts": [
+  {
+   "account_id": "A1",
+   "employee": "Ayesha",
+   "account_type": "health_fsa",
+   "balance": 940,
+   "plan_rule": "carryover",
+   "carryover_cap": 680,
+   "incurred_unclaimed_eligible": 120,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "A2",
+   "employee": "Bilal",
+   "account_type": "health_fsa",
+   "balance": 1250,
+   "plan_rule": "grace_period",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 900
+  },
+  {
+   "account_id": "A3",
+   "employee": "Chen",
+   "account_type": "dependent_care_fsa",
+   "balance": 480,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "A4",
+   "employee": "Dana",
+   "account_type": "hsa",
+   "balance": 2100,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "A5",
+   "employee": "Eli",
+   "account_type": "health_fsa",
+   "balance": 610,
+   "plan_rule": "carryover",
+   "carryover_cap": 680,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "A6",
+   "employee": "Farah",
+   "account_type": "health_fsa",
+   "balance": 730,
+   "plan_rule": "unknown",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  }
+ ]
+}

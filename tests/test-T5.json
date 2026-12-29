@@ -1,0 +1,46 @@
+{
+ "roster_label": "Partial mixed - Dec-31 at risk, unknown, HSA trap",
+ "as_of_date": "2026-12-28",
+ "accounts": [
+  {
+   "account_id": "M1",
+   "employee": "Ayesha",
+   "account_type": "health_fsa",
+   "balance": 940,
+   "plan_rule": "carryover",
+   "carryover_cap": 680,
+   "incurred_unclaimed_eligible": 120,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "M2",
+   "employee": "Chen",
+   "account_type": "dependent_care_fsa",
+   "balance": 480,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "M3",
+   "employee": "Farah",
+   "account_type": "health_fsa",
+   "balance": 730,
+   "plan_rule": "unknown",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "M4",
+   "employee": "Dana",
+   "account_type": "hsa",
+   "balance": 2100,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  }
+ ]
+}

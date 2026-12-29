@@ -1,0 +1,36 @@
+{
+ "roster_label": "Traps only - HSA rollover, under cap, grace fully planned",
+ "as_of_date": "2026-12-28",
+ "accounts": [
+  {
+   "account_id": "X1",
+   "employee": "Dana",
+   "account_type": "hsa",
+   "balance": 2100,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "X2",
+   "employee": "Eli",
+   "account_type": "health_fsa",
+   "balance": 610,
+   "plan_rule": "carryover",
+   "carryover_cap": 680,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "X3",
+   "employee": "Bilal",
+   "account_type": "health_fsa",
+   "balance": 1250,
+   "plan_rule": "grace_period",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 1250
+  }
+ ]
+}

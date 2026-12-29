@@ -1,0 +1,46 @@
+{
+ "roster_label": "Unknown only - rule, cap, type and balance missing",
+ "as_of_date": "2026-12-28",
+ "accounts": [
+  {
+   "account_id": "U1",
+   "employee": "Farah",
+   "account_type": "health_fsa",
+   "balance": 730,
+   "plan_rule": "unknown",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "U2",
+   "employee": "Gwen",
+   "account_type": "health_fsa",
+   "balance": 900,
+   "plan_rule": "carryover",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "U3",
+   "employee": "Hassan",
+   "account_type": "commuter_benefit",
+   "balance": 400,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "U4",
+   "employee": "Ines",
+   "account_type": "health_fsa",
+   "balance": null,
+   "plan_rule": "neither",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  }
+ ]
+}

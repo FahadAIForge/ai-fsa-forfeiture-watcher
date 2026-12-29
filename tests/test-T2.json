@@ -1,0 +1,36 @@
+{
+ "roster_label": "All-clean roster - under cap, grace fully planned",
+ "as_of_date": "2026-12-28",
+ "accounts": [
+  {
+   "account_id": "C1",
+   "employee": "Mina",
+   "account_type": "health_fsa",
+   "balance": 500,
+   "plan_rule": "carryover",
+   "carryover_cap": 680,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 0
+  },
+  {
+   "account_id": "C2",
+   "employee": "Omar",
+   "account_type": "dependent_care_fsa",
+   "balance": 300,
+   "plan_rule": "grace_period",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 300
+  },
+  {
+   "account_id": "C3",
+   "employee": "Priya",
+   "account_type": "health_fsa",
+   "balance": 200,
+   "plan_rule": "grace_period",
+   "carryover_cap": null,
+   "incurred_unclaimed_eligible": 0,
+   "planned_eligible_before_grace": 250
+  }
+ ]
+}
