@@ -1,0 +1,625 @@
+{
+ "id": "Fsa28",
+ "active": true,
+ "connections": {
+  "Daily Schedule (07:00 demo)": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Accounts",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Roster Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Accounts",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Validate Accounts": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Check Forfeiture Risk",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Check Forfeiture Risk": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Status",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Accounts": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "FSA Totals Check",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "FSA Totals Check": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Verdict",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "AI HR Reminder Draft": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Reminder",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Reminder": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Results": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Build FSA Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Build FSA Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond — FSA Watch",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Respond — FSA Watch": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Log Run Summary",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Status": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Accounts",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Merge Accounts",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Accounts",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 3,
+      "node": "Merge Accounts",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 4,
+      "node": "Merge Accounts",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Verdict": {
+   "main": [
+    [
+     {
+      "index": 1,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "AI HR Reminder Draft",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "AI HR Reminder Draft",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Groq Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "AI HR Reminder Draft",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "AI FSA Forfeiture Watcher",
+ "nodes": [
+  {
+   "id": "266509d4-9f95-4b70-b083-2abd4493a306",
+   "name": "README Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## AI FSA Forfeiture Watcher (demo roster - schedule runs labelled demo)\nThree days before December 31, one employee was about to lose $480 - not because she didn't spend it, but because dependent-care money doesn't carry over like health FSA money. Roster Webhook POST /fsa-forfeiture-watcher ({roster_label, as_of_date, accounts:[{account_id, employee, account_type: health_fsa|dependent_care_fsa|hsa, balance, plan_rule: carryover|grace_period|neither|unknown, carryover_cap, incurred_unclaimed_eligible, planned_eligible_before_grace}]}) + daily Schedule (07:00, demo roster until a real benefits feed is connected). Deterministic Code in integer cents: already-incurred unclaimed eligible expenses reduce the balance first (Ayesha $940 - $120 pending = $820); health FSA carryover keeps only up to the plan cap input (cap $680, missing cap = UNKNOWN, never assume $680), excess $140 forfeited Dec 31; grace-period plan keeps the full balance to Mar 15, 2027 (Bilal $1,250 - $900 planned = $350 at risk Mar 15, $0 Dec 31); carryover OR grace OR neither, never both; dependent-care FSA has NO carryover (Chen $480, neither = full $480 forfeited Dec 31; input saying carryover is flagged, treated as Dec-31 forfeit unless grace); HSA rolls over (Dana $2,100, $0 trap); balance at/under cap all carries (Eli $610 under $680, $0 trap). Unknown plan rule = UNKNOWN, never guessed (Farah $730 separate). Dec-31 at-risk $620, Mar-15 at-risk $350 separate, unknown $730 separate. AI (Groq) drafts the HR reminder ONLY when an at-risk account is present, only from verified numbers; clean/unknown-only rosters get the deterministic report, reminder=null. Nothing filed, no claim submitted, not tax advice; the plan document controls.",
+    "height": 400,
+    "width": 680
+   }
+  },
+  {
+   "id": "7a8c75ba-f46a-490f-aef0-ef641607b02a",
+   "name": "Daily Schedule (07:00 demo)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    460
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 7 * * *"
+      }
+     ]
+    }
+   },
+   "notes": "Daily FSA forfeiture watch 07:00. Runs the labelled demo benefit-account roster until a real benefits feed is connected; live rosters arrive on the webhook."
+  },
+  {
+   "id": "1e9144c3-aae7-4fca-b716-e247df1e845d",
+   "name": "Roster Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    680
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "fsa-forfeiture-watcher",
+    "responseMode": "responseNode"
+   },
+   "notes": "POST one employee benefit-account roster here (JSON): {roster_label: 'Benefit accounts', as_of_date: '2026-12-28', accounts: [{account_id: 'A1', employee: 'Ayesha', account_type: 'health_fsa', balance: 940, plan_rule: 'carryover', carryover_cap: 680, incurred_unclaimed_eligible: 120, planned_eligible_before_grace: 0}, ...]}. Unknown plan rule / missing cap / missing balance = UNKNOWN, never guessed. Nothing is filed, no claim submitted, not tax advice; the plan document controls.",
+   "webhookId": "e8a3c1d5-7f42-4b9e-9a6c-2d5f8b1e4a73"
+  },
+  {
+   "id": "2e31a638-edda-4165-9556-1e37c1020984",
+   "name": "Validate Accounts",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const body = $json.body || $json;\n// Schedule Trigger runs carry no roster: fall back to the\n// labelled demo roster so the daily run is runnable as-is.\n// In live use the webhook forwards one benefit-account\n// roster. Missing plan rule / cap / balance are kept\n// missing on purpose - the watcher marks them UNKNOWN,\n// never guesses, because the plan document controls.\nconst DEMO = {\n  roster_label: 'Demo benefit accounts - Mon 28 Dec 2026',\n  as_of_date: '2026-12-28',\n  accounts: [\n    {account_id: 'A1', employee: 'Ayesha', account_type: 'health_fsa', balance: 940, plan_rule: 'carryover', carryover_cap: 680, incurred_unclaimed_eligible: 120, planned_eligible_before_grace: 0},\n    {account_id: 'A2', employee: 'Bilal', account_type: 'health_fsa', balance: 1250, plan_rule: 'grace_period', carryover_cap: null, incurred_unclaimed_eligible: 0, planned_eligible_before_grace: 900},\n    {account_id: 'A3', employee: 'Chen', account_type: 'dependent_care_fsa', balance: 480, plan_rule: 'neither', carryover_cap: null, incurred_unclaimed_eligible: 0, planned_eligible_before_grace: 0},\n    {account_id: 'A4', employee: 'Dana', account_type: 'hsa', balance: 2100, plan_rule: 'neither', carryover_cap: null, incurred_unclaimed_eligible: 0, planned_eligible_before_grace: 0},\n    {account_id: 'A5', employee: 'Eli', account_type: 'health_fsa', balance: 610, plan_rule: 'carryover', carryover_cap: 680, incurred_unclaimed_eligible: 0, planned_eligible_before_grace: 0},\n    {account_id: 'A6', employee: 'Farah', account_type: 'health_fsa', balance: 730, plan_rule: 'unknown', carryover_cap: null, incurred_unclaimed_eligible: 0, planned_eligible_before_grace: 0}\n  ]\n};\nconst hasAccounts = Array.isArray(body.accounts);\nconst src = hasAccounts ? body : DEMO;\nconst roster_label = (src.roster_label || 'Employee benefit accounts').toString().trim();\nconst as_of_date = (src.as_of_date || '2026-12-28').toString().trim();\nconst source = hasAccounts ? 'webhook' : 'schedule-demo';\nfunction norm(v) {\n  if (v === null || v === undefined) return null;\n  const s = v.toString().trim().toLowerCase().replace(/[\\s-]+/g, '_');\n  return s === '' ? null : s;\n}\nfunction cents(v) {\n  return (typeof v === 'number' && isFinite(v)) ? Math.round(v * 100) : null;\n}\nif (!src.accounts.length) throw new Error('Invalid roster: accounts must be a non-empty array');\nreturn src.accounts.map(function(x, i) {\n  if (!x || !x.employee) throw new Error('Invalid roster: account #' + (i + 1) + ' needs an employee name');\n  return {json: {\n    seq: i, roster_label, as_of_date, source,\n    account_id: x.account_id ? x.account_id.toString().trim() : 'A' + (i + 1),\n    employee: x.employee.toString().trim(),\n    account_type: norm(x.account_type),\n    balance_cents: cents(x.balance),\n    plan_rule: norm(x.plan_rule),\n    carryover_cap_cents: cents(x.carryover_cap),\n    incurred_unclaimed_cents: cents(x.incurred_unclaimed_eligible) || 0,\n    planned_before_grace_cents: cents(x.planned_eligible_before_grace) || 0\n  }};\n});\n"
+   }
+  },
+  {
+   "id": "a9f02c84-5ef2-4924-8a90-b3abca901e0d",
+   "name": "Check Forfeiture Risk",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    560
+   ],
+   "parameters": {
+    "jsCode": "// Deterministic per-account FSA forfeiture check - AI\n// never touches this. Integer cents. Already-incurred\n// unclaimed eligible expenses reduce the balance first.\n// Health FSA carryover: keep only up to the plan cap input\n// (missing cap = UNKNOWN, never assume $680), excess\n// forfeited Dec 31. Grace period: full balance usable for\n// expenses incurred by Mar 15, 2027; remainder after\n// planned eligible spend at risk Mar 15, not Dec 31.\n// Carryover OR grace OR neither, never both.\n// Dependent-care FSA has NO carryover: input saying\n// carryover is flagged and treated as Dec-31 forfeit\n// unless grace. HSA rolls over, $0. Unknown plan rule /\n// missing balance / unknown account type = UNKNOWN, never\n// guessed. The plan document controls.\nfunction money(c) { return c === null || c === undefined ? 'UNKNOWN' : '$' + (c / 100).toFixed(2); }\nconst TYPES = {health_fsa: 'health FSA', dependent_care_fsa: 'dependent-care FSA', hsa: 'HSA'};\nreturn $input.all().map(function(item) {\n  const e = item.json;\n  const flags = [];\n  const reasons = [];\n  const unknown_reasons = [];\n  let dec31_c = 0, mar15_c = 0, unknown_c = 0, carries_c = 0;\n  const typeLabel = TYPES[e.account_type] || (e.account_type || 'unknown account type');\n  const label = e.employee + ' (' + typeLabel + ')';\n  const pending = Math.max(0, e.incurred_unclaimed_cents || 0);\n  const planned = Math.max(0, e.planned_before_grace_cents || 0);\n  let adjusted = null;\n  if (e.balance_cents === null || e.balance_cents < 0) {\n    unknown_reasons.push('balance is missing or invalid, so forfeiture cannot be checked');\n  } else {\n    adjusted = Math.max(0, e.balance_cents - pending);\n    if (pending > 0) {\n      flags.push(label + ' balance ' + money(e.balance_cents) + ' less ' + money(pending)\n        + ' eligible already incurred but not yet claimed = ' + money(adjusted) + ' before forfeiture math');\n      if (pending > e.balance_cents) flags.push(label + ' pending eligible expenses exceed the balance - adjusted balance floored at $0.00, confirm the figures');\n    }\n  }\n  if (!TYPES[e.account_type]) {\n    unknown_reasons.push('account type \"' + (e.account_type || 'missing') + '\" is not health_fsa, dependent_care_fsa or hsa');\n  } else if (adjusted !== null) {\n    if (e.account_type === 'hsa') {\n      carries_c = adjusted;\n      flags.push(label + ' HSA balance ' + money(adjusted) + ' rolls over - $0 at risk, no Dec 31 forfeiture');\n    } else if (e.plan_rule === 'carryover' && e.account_type === 'dependent_care_fsa') {\n      dec31_c = adjusted;\n      reasons.push('dependent-care FSA has no carryover - carryover does not apply to this account, so the full '\n        + money(adjusted) + ' is forfeited Dec 31 unless the plan actually offers a grace period (confirm the plan document)');\n      flags.push(label + ' FORFEIT_DEC31 - carryover does not apply to dependent-care FSA, ' + money(dec31_c) + ' forfeited Dec 31');\n    } else if (e.plan_rule === 'carryover') {\n      if (e.carryover_cap_cents === null || e.carryover_cap_cents < 0) {\n        unknown_reasons.push('carryover plan but the plan carryover cap was not supplied - the cap is never assumed to be $680');\n      } else if (adjusted > e.carryover_cap_cents) {\n        carries_c = e.carryover_cap_cents;\n        dec31_c = adjusted - e.carryover_cap_cents;\n        reasons.push('carryover plan cap ' + money(e.carryover_cap_cents) + ': ' + money(carries_c)\n          + ' carries into 2027, excess ' + money(dec31_c) + ' forfeited Dec 31 unless spent on eligible expenses first');\n        flags.push(label + ' FORFEIT_DEC31 - ' + money(adjusted) + ' after pending, cap ' + money(e.carryover_cap_cents)\n          + ', ' + money(dec31_c) + ' forfeited Dec 31');\n      } else {\n        carries_c = adjusted;\n        flags.push(label + ' balance ' + money(adjusted) + ' is at or under the carryover cap '\n          + money(e.carryover_cap_cents) + ' - all carries, $0 forfeited');\n      }\n    } else if (e.plan_rule === 'grace_period') {\n      mar15_c = Math.max(0, adjusted - planned);\n      if (mar15_c > 0) {\n        reasons.push('grace-period plan: $0 lost Dec 31, full ' + money(adjusted)\n          + ' usable for eligible expenses incurred by Mar 15, 2027; after ' + money(planned)\n          + ' planned eligible spend, ' + money(mar15_c) + ' still at risk on Mar 15, 2027');\n        flags.push(label + ' AT_RISK_MAR15 - ' + money(adjusted) + ' grace balance less ' + money(planned)\n          + ' planned = ' + money(mar15_c) + ' at risk Mar 15, 2027, $0 Dec 31');\n      } else {\n        flags.push(label + ' grace-period plan: ' + money(planned) + ' planned eligible spend covers the '\n          + money(adjusted) + ' balance - $0 at risk Dec 31 and $0 at risk Mar 15, 2027');\n      }\n    } else if (e.plan_rule === 'neither') {\n      dec31_c = adjusted;\n      if (dec31_c > 0) {\n        reasons.push('plan offers neither carryover nor grace period, so the full ' + money(dec31_c)\n          + ' is forfeited Dec 31 unless spent on eligible expenses first'\n          + (e.account_type === 'dependent_care_fsa' ? ' (dependent-care FSA has no carryover)' : ''));\n        flags.push(label + ' FORFEIT_DEC31 - neither carryover nor grace, full ' + money(dec31_c) + ' forfeited Dec 31');\n      } else {\n        flags.push(label + ' balance after pending is $0.00 - nothing to forfeit');\n      }\n    } else {\n      unknown_reasons.push('plan rule is \"' + (e.plan_rule || 'missing')\n        + '\" - whether this plan offers carryover, a grace period or neither must be confirmed from the plan document, never guessed');\n    }\n  }\n  if (unknown_reasons.length) {\n    dec31_c = 0; mar15_c = 0;\n    unknown_c = adjusted === null ? 0 : adjusted;\n    flags.push(label + ' UNKNOWN - ' + unknown_reasons.join('; ') + '; balance '\n      + (adjusted === null ? 'UNKNOWN' : money(adjusted))\n      + ' kept separate from the Dec-31 and Mar-15 at-risk totals, never guessed');\n  }\n  const status = unknown_reasons.length ? 'UNKNOWN'\n    : (dec31_c > 0 ? 'FORFEIT_DEC31' : (mar15_c > 0 ? 'AT_RISK_MAR15' : 'CLEAN'));\n  if (status === 'CLEAN' && !flags.length) flags.push(label + ' CLEAN - $0 at risk');\n  const action_item = status === 'FORFEIT_DEC31'\n    ? label + ': ' + money(dec31_c) + ' forfeited Dec 31 unless spent on eligible expenses first - ' + reasons.join('; ')\n    : (status === 'AT_RISK_MAR15'\n      ? label + ': ' + money(mar15_c) + ' at risk Mar 15, 2027 ($0 lost Dec 31) - ' + reasons.join('; ')\n      : (status === 'UNKNOWN'\n        ? label + ': confirm ' + unknown_reasons.join('; ') + ' - balance '\n          + (adjusted === null ? 'UNKNOWN' : money(adjusted))\n          + ' is kept separate from the at-risk totals, never guessed'\n        : null));\n  const line = label + ': balance ' + money(e.balance_cents)\n    + (pending > 0 && adjusted !== null ? ', ' + money(adjusted) + ' after pending claims' : '')\n    + ', ' + status\n    + (status === 'FORFEIT_DEC31' ? ' (' + money(dec31_c) + ' Dec 31)' : '')\n    + (status === 'AT_RISK_MAR15' ? ' (' + money(mar15_c) + ' Mar 15, 2027)' : '')\n    + (status === 'UNKNOWN' ? ' (' + money(unknown_c) + ' unknown, separate)' : '');\n  return {json: Object.assign({}, e, {\n    status, flags, action_item, account_line: line,\n    reasons, unknown_reasons,\n    adjusted_balance_cents: adjusted,\n    dec31_at_risk_cents: dec31_c, mar15_at_risk_cents: mar15_c,\n    unknown_balance_cents: unknown_c, carries_over_cents: carries_c,\n    balance_amount: e.balance_cents === null ? null : e.balance_cents / 100,\n    adjusted_balance_amount: adjusted === null ? null : adjusted / 100,\n    dec31_at_risk_amount: dec31_c / 100,\n    mar15_at_risk_amount: mar15_c / 100,\n    unknown_balance_amount: unknown_c / 100,\n    carries_over_amount: carries_c / 100\n  })};\n});\n"
+   }
+  },
+  {
+   "id": "9e72bb20-2c4e-4728-866a-7f6b2268206f",
+   "name": "Route by Status",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    760,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "eba46508-7529-49d6-b412-52ce47bbdc2b",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "FORFEIT_DEC31",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "FORFEIT_DEC31"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "9c55354d-8fb6-466b-b975-708690cfa5fa",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "AT_RISK_MAR15",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "AT_RISK_MAR15"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "11812461-a562-42d0-9b90-3687308df80d",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "CLEAN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "CLEAN"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "516e4895-fabc-468d-acc3-cb50ea20bc00",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "UNKNOWN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "UNKNOWN"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "UNKNOWN"
+    }
+   }
+  },
+  {
+   "id": "907ecef3-3b7b-45c6-83a0-0a3e0de50142",
+   "name": "Merge Accounts",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1000,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 5,
+    "options": {}
+   }
+  },
+  {
+   "id": "b1495f40-e696-4b68-8fc6-a915d322212f",
+   "name": "FSA Totals Check",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1240,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const meta = $('Validate Accounts').first().json;\n// Merge Accounts appends FORFEIT_DEC31 / AT_RISK_MAR15 /\n// CLEAN / UNKNOWN (+fallback). Dedupe by account_id,\n// restore roster order, then deterministic totals in\n// integer cents. Dec-31 at-risk, Mar-15 at-risk and\n// unknown balance are kept separate - never merged, never\n// guessed. AI HR reminder runs ONLY when an at-risk\n// account is present; clean/unknown-only rosters return\n// the deterministic report with reminder=null and a clear\n// next-step line. The plan document controls; nothing is\n// filed and this is not tax advice.\nconst seen = {};\nconst accounts = [];\n$input.all().forEach(function(i) {\n  const t = i.json;\n  if (t && t.account_id && !seen[t.account_id]) { seen[t.account_id] = true; accounts.push(t); }\n});\nif (!accounts.length) throw new Error('FSA check failed: no accounts reached the report');\naccounts.sort(function(a, b) { return a.seq - b.seq; });\nfunction money(c) { return '$' + (c / 100).toFixed(2); }\nfunction sum(key) { return accounts.reduce(function(s, t) { return s + (t[key] || 0); }, 0); }\nfunction count(status) { return accounts.filter(function(t) { return t.status === status; }).length; }\nconst dec31_c = sum('dec31_at_risk_cents');\nconst mar15_c = sum('mar15_at_risk_cents');\nconst unknown_c = sum('unknown_balance_cents');\nconst atRisk = accounts.filter(function(t) { return t.status === 'FORFEIT_DEC31' || t.status === 'AT_RISK_MAR15'; });\nconst review = accounts.filter(function(t) { return t.status !== 'CLEAN'; });\nconst verdict = review.length ? 'REVIEW_NEEDED' : 'CLEAN';\nconst reminder_route = atRisk.length ? 'AI_REMINDER' : 'DETERMINISTIC';\nconst flags = [];\naccounts.forEach(function(t) { t.flags.forEach(function(f) { flags.push(f); }); });\nconst totals = {\n  accounts_total: accounts.length,\n  forfeit_dec31_count: count('FORFEIT_DEC31'),\n  at_risk_mar15_count: count('AT_RISK_MAR15'),\n  clean_count: count('CLEAN'),\n  unknown_count: count('UNKNOWN'),\n  dec31_at_risk_total: dec31_c / 100,\n  mar15_at_risk_total: mar15_c / 100,\n  unknown_balance_total: unknown_c / 100,\n  as_of_date: meta.as_of_date\n};\nconst at_risk_lines = atRisk.map(function(t) { return t.action_item; });\nconst confirm_lines = review.filter(function(t) { return t.status === 'UNKNOWN'; })\n  .map(function(t) { return t.action_item; });\nconst action_lines = review.map(function(t) { return t.action_item; });\nconst reminder_context = 'Roster: ' + meta.roster_label + '. As of ' + meta.as_of_date\n  + '. ' + accounts.length + ' accounts checked. Forfeited Dec 31: ' + totals.forfeit_dec31_count\n  + ' accounts, ' + money(dec31_c) + ' at risk Dec 31. At risk Mar 15, 2027: ' + totals.at_risk_mar15_count\n  + ' accounts, ' + money(mar15_c) + ' at risk Mar 15, 2027 (kept separate from the Dec-31 total). Clean: '\n  + totals.clean_count + ' (including any HSA that rolls over and any balance at or under its carryover cap at $0 - do not claim them). Unknown: '\n  + totals.unknown_count + ' (unknown balance total ' + money(unknown_c)\n  + ', kept separate from both at-risk totals, never guessed).'\n  + ' At-risk list (the ONLY employees to remind about money at risk): '\n  + (at_risk_lines.length ? at_risk_lines.join('; ') : 'none') + '.'\n  + ' Confirm list (plan rule/cap/balance/type to confirm from the plan document, do NOT put these on the at-risk list and do NOT add their balances to either at-risk total): '\n  + (confirm_lines.length ? confirm_lines.join('; ') : 'none') + '.';\nconst next_step = verdict === 'CLEAN'\n  ? 'No action needed on this roster: no balance is at risk as entered, including any HSA that rolls over, any balance at or under its carryover cap, and any grace balance fully covered by planned eligible spend. The plan document controls.'\n  : (atRisk.length\n    ? 'HR reminder draft below. Nothing has been filed, no claim has been submitted and this is not tax advice - check each plan document, then remind each at-risk employee yourself before their deadline.'\n    : 'Next step: no verified at-risk amount on this roster, but review is still needed - ' + confirm_lines.join('; ') + '. Nothing has been filed, no claim has been submitted and this is not tax advice. The plan document controls.');\nreturn [{json: {\n  roster_label: meta.roster_label, as_of_date: meta.as_of_date,\n  source: meta.source, accounts: accounts,\n  account_lines: accounts.map(function(t) { return t.account_line; }),\n  at_risk_lines: at_risk_lines, action_lines: action_lines,\n  totals: totals, verdict: verdict, reminder_route: reminder_route,\n  flags: flags, reminder_context: reminder_context,\n  hr_reminder: null, next_step: next_step,\n  note: verdict === 'REVIEW_NEEDED'\n    ? 'Review needed before Dec 31: ' + money(dec31_c) + ' forfeited Dec 31 across '\n      + totals.forfeit_dec31_count + ' account(s), ' + money(mar15_c)\n      + ' at risk Mar 15, 2027 across ' + totals.at_risk_mar15_count + ' account(s) (kept separate), '\n      + totals.unknown_count + ' unknown (balance ' + money(unknown_c)\n      + ' kept separate, never guessed), ' + totals.clean_count\n      + ' clean. Nothing has been filed, no claim has been submitted and this is not tax advice; the plan document controls.'\n    : 'Clean roster as of ' + meta.as_of_date + ': all ' + accounts.length\n      + ' accounts check out as entered, $0 at risk. Nothing has been filed and no claim has been submitted.'\n}}];\n"
+   }
+  },
+  {
+   "id": "49b2a1bf-26d1-4961-aee1-527a66378e6b",
+   "name": "Route by Verdict",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1480,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "fd69d191-3e93-408a-97d9-4f9d152f50de",
+          "leftValue": "={{ $json.reminder_route }}",
+          "rightValue": "DETERMINISTIC",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "DETERMINISTIC"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "91a907f4-fc23-4868-838e-654e12eb40ae",
+          "leftValue": "={{ $json.reminder_route }}",
+          "rightValue": "AI_REMINDER",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "AI_REMINDER"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "AI_REMINDER"
+    }
+   }
+  },
+  {
+   "id": "87b9e85f-8d75-4ce3-8c81-94f728bcea54",
+   "name": "AI HR Reminder Draft",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    1720,
+    300
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ '<context>You draft a short HR reminder for one employee benefit-account roster checked by deterministic code - you did NOT decide any number, and you must never say anything has been filed or any claim submitted, and never give tax advice. The plan document controls. Use ONLY the verified numbers and lists given; never invent a number, name or fact that is not in the input. The at-risk list is the ONLY employees to remind about money at risk, each with their exact amount and exact deadline date (Dec 31 or Mar 15, 2027 - never mix the two totals). Unknown accounts go on a separate confirm list only, never on the at-risk list, and their balances are never added to either at-risk total. Clean accounts, including any HSA that rolls over or balance at or under its carryover cap, are never claimed.</context>' + '<task>Return ONLY one JSON object, no markdown, no fences, no commentary, with flat keys: verdict, hr_reminder.</task>' + '<input>Verdict: ' + $json.verdict + ' | ' + $json.reminder_context + '</input>' + '<rules>verdict must be exactly the verdict given. hr_reminder: under 190 words, plain and direct, addressed to HR who will remind each employee. List each at-risk-list employee with their account type, the reason in a few words, their exact at-risk amount and its exact deadline date, then the Dec-31 at-risk total and the Mar-15, 2027 at-risk total separately. Then name each confirm-list employee only as a plan detail to confirm, with their balance kept separate and no at-risk amount for them. Say the plan document controls. Never add a number or fact not in the input. End with exactly: Draft for human review - nothing has been filed, no claim has been submitted and this is not tax advice.</rules>' }}",
+    "options": {
+     "systemMessage": "You draft a short HR reminder for one flagged benefit-account roster, only from the verified numbers and lists given. At-risk list only for money at risk, each with exact amount and deadline date; unknown accounts are confirm items only, balances kept separate; clean accounts are never claimed. Never say anything was filed or any claim submitted; never give tax advice; the plan document controls; never invent numbers. Return ONLY the JSON object - no markdown, no fences, no extra commentary."
+    }
+   }
+  },
+  {
+   "id": "49dcdfe3-85cd-4bb8-9569-761d05bd0a71",
+   "name": "Parse Reminder",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1960,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// AI Agent output {output: '<json>'} for the flagged\n// roster - recover the HR reminder draft and re-attach it\n// to the checked roster. Every number always comes from\n// FSA Totals Check, never the AI. The reminder is a draft\n// for a human to review - nothing is filed, no claim is\n// submitted, this is not tax advice, and the plan document\n// controls.\nconst base = $('FSA Totals Check').first().json;\nfunction textOf(raw) {\n  if (typeof raw === 'string') return raw.trim();\n  if (raw && typeof raw === 'object') return (raw.output || raw.text || raw.message || '').toString().trim();\n  return '';\n}\nlet raw = textOf($json.output);\nraw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\nlet parsed = null;\ntry { parsed = JSON.parse(raw); } catch (e) {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { parsed = null; } }\n}\nlet draft = parsed && parsed.hr_reminder ? parsed.hr_reminder.toString().trim() : '';\nconst fallback = 'HR reminder draft for this benefit-account roster: ' + base.at_risk_lines.join('; ')\n  + '. Dec-31 at-risk total $' + base.totals.dec31_at_risk_total.toFixed(2)\n  + '; Mar-15, 2027 at-risk total $' + base.totals.mar15_at_risk_total.toFixed(2) + ' (kept separate). '\n  + (base.action_lines.length > base.at_risk_lines.length\n    ? 'Also confirm: ' + base.action_lines.filter(function(l) { return base.at_risk_lines.indexOf(l) === -1; }).join('; ') + '. '\n    : '')\n  + 'The plan document controls. '\n  + 'Draft for human review - nothing has been filed, no claim has been submitted and this is not tax advice.';\nreturn {json: Object.assign({}, base, {hr_reminder: draft || fallback})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "4b8563a9-cad5-4a07-8252-c541ed2648d0",
+   "name": "Merge Results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    2200,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   }
+  },
+  {
+   "id": "8c346167-224a-48b5-882a-8ec274c8e70f",
+   "name": "Build FSA Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2440,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction esc(v) {\n  return (v === null || v === undefined ? '-' : v.toString())\n    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction money(v) { return v === null || v === undefined ? 'UNKNOWN' : '$' + v.toFixed(2); }\nconst rows = d.accounts.map(function(t) {\n  return '<tr><td>' + esc(t.employee) + '</td><td>' + esc(t.account_type || '-') + '</td><td>'\n    + money(t.balance_amount) + '</td><td>' + money(t.adjusted_balance_amount) + '</td><td>'\n    + esc(t.plan_rule || '-') + '</td><td>' + esc(t.status) + '</td><td>'\n    + (t.status === 'FORFEIT_DEC31' ? money(t.dec31_at_risk_amount) + ' Dec 31'\n      : t.status === 'AT_RISK_MAR15' ? money(t.mar15_at_risk_amount) + ' Mar 15, 2027'\n      : t.status === 'UNKNOWN' ? 'unknown ' + money(t.unknown_balance_amount) + ' (separate)' : '-')\n    + '</td><td>' + esc(t.flags.join('; ') || '-') + '</td></tr>';\n}).join('');\nconst t = d.totals;\nconst html = '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>FSA Forfeiture Watch - ' + esc(d.roster_label) + '</title></head><body>'\n  + '<h1>FSA Forfeiture Watch</h1>'\n  + '<p>' + esc(d.roster_label) + ' | As of: ' + esc(d.as_of_date) + ' | Verdict: ' + d.verdict + '</p>'\n  + '<p><strong>' + money(t.dec31_at_risk_total) + ' forfeited Dec 31 (' + t.forfeit_dec31_count\n  + ' account(s)). ' + money(t.mar15_at_risk_total) + ' at risk Mar 15, 2027 (' + t.at_risk_mar15_count\n  + ' account(s), kept separate). ' + t.clean_count + ' clean, ' + t.unknown_count + ' unknown (balance '\n  + money(t.unknown_balance_total) + ' kept separate, never guessed).</strong></p>'\n  + '<table border=\"1\" cellpadding=\"6\"><tr><th>Employee</th><th>Account</th><th>Balance</th><th>After pending</th><th>Plan rule</th><th>Status</th><th>At risk</th><th>Flags</th></tr>' + rows + '</table>'\n  + (d.hr_reminder ? '<p><em>' + esc(d.hr_reminder) + '</em></p>' : '<p><em>' + esc(d.next_step) + '</em></p>')\n  + '<p><small>Deterministic code decides in integer cents: already-incurred unclaimed eligible expenses reduce the balance first; health FSA carryover keeps only up to the plan cap input (2026 IRS max $680, missing cap = UNKNOWN, never assumed), excess forfeited Dec 31; grace-period plan keeps the full balance for expenses incurred by Mar 15, 2027, remainder after planned eligible spend at risk Mar 15, not Dec 31; carryover OR grace OR neither, never both; dependent-care FSA has no carryover (input saying carryover is flagged and treated as Dec-31 forfeit unless grace); HSA rolls over, $0 at risk. Unknown plan rule, missing balance or unknown account type = UNKNOWN, never guessed, kept separate from both at-risk totals. AI only drafts the HR reminder from the verified numbers when an at-risk account is present. Nothing is filed, no claim is submitted and this is not tax advice; the plan document controls over defaults.</small></p>'\n  + '</body></html>';\nreturn [{json: Object.assign({}, d, {report_html: html})}];\n"
+   }
+  },
+  {
+   "id": "782e1853-81d9-4992-8980-7f96482fcea2",
+   "name": "Respond — FSA Watch",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2680,
+    560
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "application/json; charset=utf-8"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "97351547-02ff-4554-81a6-2ce585b54903",
+   "name": "Log Run Summary",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2920,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn [{json: {\n  logged: true,\n  roster_label: d.roster_label,\n  as_of_date: d.as_of_date,\n  source: d.source,\n  verdict: d.verdict,\n  totals: d.totals,\n  flags: d.flags,\n  summary: 'FSA forfeiture watch ' + d.roster_label + ': ' + d.verdict + ', $'\n    + d.totals.dec31_at_risk_total + ' forfeited Dec 31, $'\n    + d.totals.mar15_at_risk_total + ' at risk Mar 15, 2027, '\n    + d.totals.clean_count + ' clean, ' + d.totals.unknown_count\n    + ' unknown (balance $' + d.totals.unknown_balance_total\n    + ' kept separate).'\n}}];\n"
+   }
+  },
+  {
+   "id": "d933c32f-4ed6-427f-94ef-65fc056b1c48",
+   "name": "Groq Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+   "typeVersion": 1,
+   "position": [
+    1720,
+    60
+   ],
+   "parameters": {
+    "model": "openai/gpt-oss-120b",
+    "options": {
+     "temperature": 0.3,
+     "maxTokensToSample": 8000
+    }
+   },
+   "credentials": {
+    "groqApi": {
+     "id": "7JX1ltl0qs1xrSEY",
+     "name": "Groq account"
+    }
+   }
+  }
+ ],
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

@@ -1,0 +1,23 @@
+Three days before December 31, one employee was about to lose $480 — not because she didn't spend it, but because dependent-care money doesn't carry over like health FSA money.
+
+That is the year-end benefits trap. Every balance on the roster looks the same, so HR sends one reminder to everyone — or to no one. But a health FSA balance, a dependent-care balance and an HSA balance are three different animals, and the same plan rule means something different for each. Money that looks safe can be forfeited on December 31, money that looks lost can still be usable until March 15, and money that looks at risk can roll over untouched.
+
+So I built the AI FSA Forfeiture Watcher in n8n.
+
+It takes one employee benefit-account roster — employee, account type (health FSA, dependent-care FSA or HSA), balance, plan rule (carryover, grace period, neither or unknown), the plan's carryover cap, eligible expenses already incurred but not yet claimed, and eligible expenses planned before the grace deadline. Deterministic code in integer cents, never AI arithmetic, checks every account.
+
+• Pending claims first — Ayesha's health FSA shows $940, but $120 of eligible expenses are already incurred and not yet claimed. The real starting point is $820, not $940
+• Health FSA carryover — her plan keeps only up to its $680 carryover cap (the 2026 IRS maximum; a plan may set it lower, and the cap is an input — if it is missing, the watcher refuses to assume $680). $680 carries into 2027, and the excess $140 is forfeited on December 31 unless she spends it on eligible expenses first
+• Grace period — Bilal's plan has no carryover, but a grace period instead: the full $1,250 stays usable for eligible expenses incurred by March 15, 2027, and $0 is lost on December 31. After $900 of planned eligible spend, $350 is still at risk — on March 15, not December 31. A plan offers carryover or a grace period or neither, never both, and the watcher keeps the two deadlines' totals completely separate
+• Dependent-care FSA — Chen has $480 and her plan offers neither carryover nor a grace period. Dependent-care money has no carryover at all, so the full $480 is forfeited on December 31. This is the one nobody warns her about
+• The traps that stay $0 — Dana's $2,100 HSA looks like the biggest balance on the roster, but HSA money rolls over: $0 at risk. Eli's $610 health FSA is under his $680 cap, so all of it carries: $0 forfeited. The watcher claims neither
+• UNKNOWN — Farah has $730 in a health FSA, but nobody recorded whether her plan offers carryover, a grace period or neither. Without the plan rule there is no honest answer, so the watcher refuses to guess. Her $730 stays unverified, kept completely separate from both at-risk totals
+
+In today's demo roster: $620 forfeited on December 31 across two accounts, $350 at risk on March 15, 2027 kept separate, two clean accounts including both traps, plus one unknown balance of $730 that is not added to either total. On a real roster, your plan document controls over every default here.
+
+The AI's only job is drafting the HR reminder when an at-risk account is present, and only from the verified numbers — which employees, why, exactly how much, and by which date. It never files anything, never submits a claim and never gives tax advice. The plan document controls.
+
+Live tests 5/5 on the real webhook: the full demo roster above ($620 forfeited December 31, $350 at risk March 15, 2027 kept separate, the unknown $730 excluded from both totals, HR reminder drafted from the verified numbers), the all-clean roster (balance under its carryover cap, dependent-care grace fully planned, grace over-planned), the traps-only roster (HSA rollover, under-cap balance, grace fully planned — all $0), the unknown roster (plan rule unknown, carryover cap missing, unknown account type, balance missing — all UNKNOWN, never guessed, excluded from both at-risk totals), and a partial mixed roster where only the two December-31 accounts were put on the reminder list — $140 and $480, $620 in total — while the unknown $730 was named only as a plan detail to confirm and the HSA trap was never claimed. Every reminder was checked: no invented numbers, no clean account claimed, nothing filed automatically.
+
+If your December 31 reminder is one message to everyone while dependent-care balances quietly expire and grace-period money gets written off three months early, DM me "FSA" and I'll show you how this runs on your own roster.
+
